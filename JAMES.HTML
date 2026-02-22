@@ -36,7 +36,7 @@ h1{
 input, select, textarea{
     border:none;
     border-bottom:1px solid #000;
-    font-size:12px;
+    font-size:11px;
 }
 table{
     width:100%;
@@ -49,6 +49,10 @@ th, td{
 }
 .hidden{ display:none; }
 button{ margin:10px; padding:6px 10px; }
+.mlmc-select{
+    border:1px solid #000;
+    font-size:11px;
+}
 </style>
 </head>
 <body>
@@ -169,45 +173,55 @@ document.getElementById("homme").classList.add("hidden");
 if(v) document.getElementById(v).classList.remove("hidden");
 }
 
+/* Quantité avec croix noire */
 function createSelectQte(){
-let s="<select><option></option><option value='0'>❌</option>";
+let s="<select><option></option><option value='0'>✖</option>";
 for(let i=1;i<=20;i++) s+=`<option>${i}</option>`;
 s+="</select>";
 return s;
 }
 
-function createOption(prod){
-if(prod.includes("MC")||prod.includes("ML")){
-return "<select><option></option><option>MC</option><option>ML</option></select>";
+/* Gestion ML / MC automatique */
+function formatProductLabel(prod){
+if(prod.includes("ML") || prod.includes("MC")){
+return prod.replace(/ML|MC/g,'') + 
+" <select class='mlmc-select'>" +
+"<option></option>" +
+"<option>ML</option>" +
+"<option>MC</option>" +
+"</select>";
 }
-return "<input type='text'>";
+return prod;
 }
 
 function fillTable(list, id){
 let html="";
 for(let i=0;i<list.length;i+=2){
 html+="<tr>";
-html+=`<td>${list[i]}</td>
+
+html+=`<td>${formatProductLabel(list[i])}</td>
 <td>${createSelectQte()}</td>
 <td><input type='text'></td>`;
 
 if(list[i+1]){
-html+=`<td>${list[i+1]}</td>
+html+=`<td>${formatProductLabel(list[i+1])}</td>
 <td>${createSelectQte()}</td>
 <td><input type='text'></td>`;
 }else{
 html+="<td></td><td></td><td></td>";
 }
+
 html+="</tr>";
 }
 document.getElementById(id).innerHTML=html;
 }
 
-/* PRODUITS EXACTS PDF */
+/* ================= LISTE FEMME COMPLETE ================= */
+
 fillTable([
 "Robes manches longues","Chemise de nuit ML / MC",
 "Robes manches courtes","Maillot de corps MC",
-"Robes chasuble","Maillot de corps ML",
+"Robes chasuble",
 "Robes parapluie GT","Maillot de corps bretelles",
 "Robes fauteuil","Fond de robe Coton / Nylon",
 "Robe de chambre / Peignoir","Liquette",
@@ -217,13 +231,25 @@ fillTable([
 "Chemisier uni ML / MC","Brassière ouverture devant / sport",
 "Chemisier fantaisie ML / MC","Chaussette chaude / coton / tube / sport",
 "Tunique unie ML / MC","Mi-bas/Collant/Chaussette antidérapante",
+"Tunique fantaisie ML / MC","",
 "Pantalon élastique classique","Chausson simple / Lacet/Velcro",
 "Pantalon élastique Jean / sans Elast","Chaussure simple / Lacet / Velcro",
 "Pantacourt Poly /Jean / pastel","Chaussure verni / daim",
 "Pantalon de jogging","Basket velcro / Lacet / Chausson GTT largeur",
 "Caleçon / Legging","Mule / sandale velcro",
-"Jupe boutonnée unie / Fantaisie","Ballerine / Charentaise"
+"Jupe boutonnée unie / Fantaisie","Ballerine / Charentaise",
+"Jupe plissée unie / Fantaisie","",
+"Jupe droite / Jupe en Jean","MED jupe+chemisier / jupe+tunique",
+"Jupe godée unie / Fantaisie","MED pantalon+chemisier pantalon+tunique",
+"Veste de sport / Sweat","MED chemisier, polo, pantalon, tunique",
+"Ensemble jogging coton / synthé","MED chemise de nuit, maillot de corps",
+"Blouson / Doudoune / Parka / Cuir","MED liquette, pyjazip, ensemble jogging",
+"Imper / Coupe-vent / Montagne","Grenouillère nuit MJ L / MJ C / combi jour",
+"Manteau /Trench /Poncho /Polaire","Bavoir, casaque, Alèse",
+"Serviette de toilette, drap de bain, gant",""
 ],"femmeTable");
+
+/* ================= LISTE HOMME COMPLETE ================= */
 
 fillTable([
 "Polo uni simple ML / MC","La gamme assemblage médicalisée",
@@ -235,7 +261,25 @@ fillTable([
 "Gilet","Grenouillère de nuit MJ L / MJ C",
 "Pantalon élastique polyester / Jean","Grenouillère de jour MJ C",
 "Pantalon de jogging élastique","Body short / Body slip",
-"Pantalon Théo braguette et élastique","Bavoir, Casaque"
+"Pantalon Théo braguette et élastique","Bavoir, Casaque",
+"Pantalon braguette Jean/coton/Zippé","Serviette de toilette",
+"Pantalon braguette poly/velours","Drap de bain",
+"Pantalon confort braguette Jean/Poly","Gant de toilette",
+"Pantalon jean cool braguette","Chausson simple / Velcro",
+"Blazer/veste/costume","Chausson médicalisée avec velcro",
+"Manteau / Parka / Cuir","Charentaise / Mule / Sandale velcro",
+"Blouson/doudoune/polaire","Chausson médicalisé très grande largeur",
+"Imperméable / Parka Pvc Skaï","Basket velcro / lacet",
+"Tee shirt/débardeur","Chaussure daim / cuir lacet",
+"Bermuda coton/Jean","Mocassin lacet / velcro",
+"Ensemble jogging","Bottine randonnée / sabot infirmier",
+"Sweat ou veste de jogging","",
+"Maillot de corps MC / ML","",
+"Maillot de corps marcel","",
+"Slip/ caleçon/ boxer/ Caleçon long","",
+"Pyjama / Pyjaveste / Pyjashort","",
+"Chaussette coton/chaude/tennis","",
+"Chaussette tube/socquette/antidérapante",""
 ],"hommeTable");
 
 /* Tailles */
